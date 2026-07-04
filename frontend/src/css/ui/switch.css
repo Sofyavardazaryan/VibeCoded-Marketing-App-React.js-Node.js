@@ -1,0 +1,49 @@
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch-track {
+  display: inline-flex;
+  height: 1.5rem;
+  width: 2.75rem;
+  border-radius: 9999px;
+  background: var(--color-input);
+  transition: background-color 0.15s;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.switch-input:checked + .switch-track {
+  background: var(--color-primary);
+}
+
+.switch-input:focus-visible + .switch-track {
+  box-shadow: 0 0 0 3px rgba(59, 79, 248, 0.3);
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  height: 1.25rem;
+  width: 1.25rem;
+  border-radius: 9999px;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  transition: transform 0.15s;
+}
+
+.switch-input:checked ~ .switch-thumb,
+.switch-input:checked + .switch-track .switch-thumb {
+  transform: translateX(1.25rem);
+}

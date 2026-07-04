@@ -1,0 +1,274 @@
+/* ── Scheduling Panel ──────────────────────────────────────────────────────── */
+
+.sched-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Header */
+.sched-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.sched-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
+}
+
+.sched-subtitle {
+  font-size: 0.875rem;
+  color: var(--color-muted-foreground);
+  line-height: 1.5;
+}
+
+/* Calendar grid */
+.scheduling-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+}
+
+/* Day cell hover (non-past) */
+.sched-day:not([style*="cursor: default"]):hover {
+  box-shadow: var(--shadow-md) !important;
+  transform: translateY(-1px);
+}
+
+/* Bottom two-panel layout */
+.sched-bottom {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Heat legend */
+.sched-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.6875rem;
+  color: var(--color-muted-foreground);
+  flex-wrap: wrap;
+}
+
+.sched-legend-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Group label */
+.sched-group-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--color-muted-foreground);
+  margin-bottom: 0.5rem;
+}
+
+/* Time slots grid */
+.sched-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.4rem;
+}
+
+/* Slot button hover */
+.sched-slot:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+/* Summary card — sticky on desktop */
+.sched-summary-card {
+  position: sticky;
+  top: 1.5rem;
+  min-height: 24rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.sched-summary-card .card-content {
+  flex: 1;
+}
+
+/* Appointment card block */
+.sched-appt-card {
+  padding: 1.25rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+[data-theme="dark"] .sched-appt-card {
+  background: rgba(255,255,255,0.03);
+  border-color: rgba(255,255,255,0.08);
+}
+
+.sched-appt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 99px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background: rgba(34,197,94,0.12);
+  color: #16a34a;
+  margin-bottom: 0.375rem;
+  width: fit-content;
+}
+
+[data-theme="dark"] .sched-appt-badge {
+  color: #22c55e;
+}
+
+.sched-appt-dayname {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-foreground);
+}
+
+.sched-appt-date {
+  font-size: 0.875rem;
+  color: var(--color-muted-foreground);
+  margin-bottom: 0.25rem;
+}
+
+.sched-appt-time {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 0.375rem;
+}
+
+.sched-appt-tz {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}
+
+/* Engagement bar */
+.sched-engagement {
+  margin-top: 0.625rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.sched-engagement-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.sched-engagement-fill {
+  height: 100%;
+  border-radius: 99px;
+}
+
+/* Empty state icon */
+.sched-empty-icon {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  background: var(--color-muted);
+  border: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Upcoming list */
+.sched-upcoming {
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sched-upcoming-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-muted-foreground);
+  margin-bottom: 0.375rem;
+}
+
+.sched-upcoming-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
+  background: var(--color-muted);
+  transition: background 0.12s;
+}
+
+.sched-upcoming-item:hover {
+  background: var(--color-border);
+}
+
+.sched-upcoming-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  flex-shrink: 0;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────────── */
+
+@media (max-width: 1024px) {
+  .sched-slots-grid { grid-template-columns: repeat(4, 1fr); }
+  .sched-bottom { grid-template-columns: 1fr; }
+  .sched-summary-card { position: static; }
+}
+
+@media (max-width: 768px) {
+  .scheduling-calendar-grid { grid-template-columns: repeat(4, 1fr); }
+  .sched-slots-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .scheduling-calendar-grid { grid-template-columns: repeat(2, 1fr); }
+  .sched-slots-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Backward compat aliases */
+.scheduling-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.time-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}

@@ -1,0 +1,1383 @@
+<!DOCTYPE html><html data-src-ver="ab27ae56" lang="en"><head>
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI Implementation Plan — MarketFlow × Vision Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:          #ffffff;
+    --bg2:         #f5f5f7;
+    --bg3:         #ebebef;
+    --border:      rgba(0,0,0,0.08);
+    --border2:     rgba(0,0,0,0.14);
+    --text:        #0f0f14;
+    --muted:       #888899;
+    --primary:     #c0392b;
+    --accent:      #8b5cf6;
+    --teal:        #00a87e;
+    --success:     #16a34a;
+    --warn:        #d97706;
+    --radius:      10px;
+    --font:        'Plus Jakarta Sans', sans-serif;
+    --mono:        'JetBrains Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Light mode overrides */
+  .toc { background: #f5f5f7; border-right-color: rgba(0,0,0,0.08); }
+  .toc-logo-dot { background: var(--text); }
+  .code-block { background: #f0f0f4; border-color: rgba(0,0,0,0.08); color: #2a2a4a; }
+  .code-block .cm { color: #999; }
+  .code-block .prop { color: #0070c9; }
+  .code-block .val { color: #276f28; }
+  .code-block .str { color: #a06000; }
+  .code-block .kw { color: #7c3aed; }
+  .code-block .fn { color: #00875a; }
+  .diff { background: #f0f0f4; border-color: rgba(0,0,0,0.08); }
+  .diff .add { color: #15803d; }
+  .diff .rem { color: #b91c1c; }
+  .diff .ctx { color: #999; }
+  .token-table th { color: #888; }
+  .token-table tr:hover td { background: rgba(0,0,0,0.02); }
+  .card { background: #f5f5f7; border-color: rgba(0,0,0,0.08); }
+  .comp-row { background: #f5f5f7; border-color: rgba(0,0,0,0.08); }
+  .comp-desc { color: #555570; }
+  .section-body { color: #555570; }
+  .checklist li { color: #555570; }
+  .check-todo { background: rgba(0,0,0,0.04); color: #aaa; border-color: rgba(0,0,0,0.12); }
+  .mock-sidebar { background: #e8e8ef; }
+  .mock-hero { background: #ebebef; }
+  .mock-header-bar { background: #ebebef; }
+  .mock-stat-card { background: #ebebef; }
+  .mock-chart { background: #ebebef; }
+  .mock-nav-item { background: rgba(0,0,0,0.08); }
+  .mock-nav-item.active { background: #0f0f14; }
+  .mock-logo { background: #0f0f14; }
+  .screen-thumb { background: #f0f0f4; border-color: rgba(0,0,0,0.08); }
+
+  /* ── Layout ── */
+  .page { display: flex; min-height: 100vh; }
+
+  .toc {
+    width: 220px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 2rem 1.25rem;
+    border-right: 1px solid var(--border);
+    background: var(--bg2);
+  }
+
+  .toc-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+  .toc-logo-dot {
+    width: 22px; height: 22px;
+    background: var(--text);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .toc-logo-text { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
+
+  .toc-section { margin-bottom: 1.5rem; }
+  .toc-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .toc-link {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 0.3rem 0.5rem;
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+    line-height: 1.4;
+  }
+  .toc-link:hover { color: var(--text); background: var(--bg3); }
+  .toc-link.active { color: #fff; background: var(--primary); }
+
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 3rem 3.5rem;
+    max-width: 960px;
+  }
+
+  /* ── Doc header ── */
+  .doc-header { margin-bottom: 3.5rem; }
+  .doc-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--primary);
+    margin-bottom: 0.75rem;
+  }
+  .doc-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .doc-title span { color: var(--muted); }
+  .doc-meta {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+  .doc-summary {
+    font-size: 15px;
+    color: #a0a0c0;
+    line-height: 1.7;
+    max-width: 680px;
+    border-left: 3px solid var(--primary);
+    padding-left: 1.25rem;
+  }
+
+  /* ── Sections ── */
+  .section { margin-bottom: 3.5rem; }
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin-bottom: 1.25rem;
+  }
+  .section-body { color: #a0a0c0; line-height: 1.75; font-size: 13.5px; max-width: 700px; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .card-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .card-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+  .card-value {
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .card-desc { font-size: 12.5px; color: var(--muted); margin-top: 0.3rem; }
+
+  /* ── Pill badges ── */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+  }
+  .pill-p1 { background: rgba(239,68,68,0.15); color: #f87171; }
+  .pill-p2 { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .pill-p3 { background: rgba(192,57,43,0.12); color: #fca5a5; }
+  .pill-new { background: rgba(192,57,43,0.18); color: #f87171; }
+  .pill-mod { background: rgba(192,57,43,0.10); color: #fca5a5; }
+  .pill-keep { background: rgba(0,0,0,0.05); color: var(--muted); }
+  .pill-done { background: rgba(192,57,43,0.25); color: #ff6b6b; }
+
+  /* ── Token comparison ── */
+  .token-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .token-table th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .token-table td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .token-table tr:last-child td { border-bottom: none; }
+  .token-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .swatch {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-right: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  /* ── Code block ── */
+  .code-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    color: #c0c0e0;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+  }
+  .code-block .cm { color: var(--muted); }
+  .code-block .prop { color: #7dd3fc; }
+  .code-block .val { color: #86efac; }
+  .code-block .str { color: #fde68a; }
+  .code-block .kw { color: #c084fc; }
+  .code-block .fn { color: var(--teal); }
+
+  /* ── Component map ── */
+  .comp-row {
+    display: grid;
+    grid-template-columns: 180px 1fr auto;
+    gap: 1rem;
+    align-items: start;
+    padding: 0.875rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    margin-bottom: 0.5rem;
+  }
+  .comp-name { font-weight: 700; font-size: 13px; }
+  .comp-path { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 0.2rem; }
+  .comp-desc { font-size: 12.5px; color: #a0a0c0; line-height: 1.6; }
+  .comp-changes { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.4rem; }
+
+  /* ── Priority table ── */
+  .priority-block { margin-bottom: 2rem; }
+  .priority-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .priority-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .p1 { background: rgba(239,68,68,0.2); color: #f87171; }
+  .p2 { background: rgba(245,158,11,0.2); color: #fbbf24; }
+  .p3 { background: rgba(192,57,43,0.12); color: #fca5a5; }
+  .priority-title { font-size: 15px; font-weight: 700; }
+  .priority-sub { font-size: 12px; color: var(--muted); margin-top: 0.1rem; }
+
+  /* ── Diff ── */
+  .diff {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    overflow-x: auto;
+  }
+  .diff .add { color: #86efac; }
+  .diff .rem { color: #fca5a5; }
+  .diff .ctx { color: var(--muted); }
+
+  /* ── Visual legend ── */
+  .legend { display: flex; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 12px; color: var(--muted); }
+
+  /* ── Divider ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+  /* ── Screen mockup thumbnails ── */
+  .screen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  .screen-thumb {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    aspect-ratio: 16/9;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow: hidden;
+    position: relative;
+  }
+  .screen-thumb-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  /* Mini UI mockup inside thumb */
+  .mock-sidebar {
+    position: absolute;
+    left: 8px; top: 8px; bottom: 8px;
+    width: 52px;
+    background: #0d0d12;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mock-logo { width: 18px; height: 18px; background: white; border-radius: 50%; margin-bottom: 6px; }
+  .mock-nav-item {
+    height: 8px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.06);
+  }
+  .mock-nav-item.active { background: white; }
+
+  .mock-content {
+    position: absolute;
+    left: 68px; top: 8px; right: 8px; bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mock-header-bar {
+    height: 24px;
+    background: var(--bg2);
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 6px;
+  }
+  .mock-search {
+    flex: 1;
+    height: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+  }
+  .mock-bell { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.1); }
+  .mock-avatar { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(135deg, #c0392b, #8b5cf6); }
+  .mock-hero {
+    background: #16161e;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    padding: 8px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .mock-hero-text { height: 7px; width: 70%; background: white; border-radius: 2px; opacity: 0.9; }
+  .mock-hero-sub { height: 5px; width: 45%; background: rgba(255,255,255,0.3); border-radius: 2px; }
+  .mock-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 4px;
+  }
+  .mock-stat-card {
+    height: 28px;
+    background: var(--bg2);
+    border-radius: 5px;
+    border: 1px solid var(--border);
+  }
+  .mock-chart {
+    height: 40px;
+    background: var(--bg2);
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    position: relative;
+  }
+  .mock-chart-line {
+    position: absolute;
+    bottom: 8px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--primary) 30%, var(--accent) 70%, transparent);
+  }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .checklist li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: 13px;
+    color: #a0a0c0;
+    line-height: 1.5;
+  }
+  .check-icon {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    margin-top: 1px;
+  }
+  .check-todo { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border2); }
+  .check-done { background: rgba(192,57,43,0.2); color: #f87171; }
+
+  hr.sm { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+  /* Callout */
+  .callout {
+    display: flex;
+    gap: 1rem;
+    background: rgba(192,57,43,0.05);
+    border: 1px solid rgba(192,57,43,0.2);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    font-size: 13px;
+    color: #9a2020;
+    line-height: 1.65;
+  }
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .callout-warn {
+    background: rgba(192,57,43,0.07);
+    border-color: rgba(192,57,43,0.25);
+    color: #a02020;
+  }
+
+  /* Anchor offset for sticky toc */
+  [id] { scroll-margin-top: 2rem; }
+</style>
+</head>
+<body data-cc-id="cc-1" style="cursor: crosshair; background-color: rgb(255, 255, 255);">
+<div class="page">
+
+  <!-- ── Table of Contents ── -->
+  <nav class="toc">
+    <div class="toc-logo">
+      <div class="toc-logo-dot"></div>
+      <span class="toc-logo-text">Impl. Plan</span>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-section-label">Overview</div>
+      <a href="#overview" class="toc-link active">Project Context</a>
+      <a href="#gap" class="toc-link">Gap Analysis</a>
+      <a href="#design-system" class="toc-link" style="color: rgb(249, 249, 249)">Design System Map</a>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-section-label">Design Tokens</div>
+      <a href="#colors" class="toc-link">Color Tokens</a>
+      <a href="#typography" class="toc-link">Typography</a>
+      <a href="#spacing" class="toc-link">Spacing &amp; Radius</a>
+      <a href="#shadows" class="toc-link">Shadows &amp; Effects</a>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-section-label">Components</div>
+      <a href="#layout" class="toc-link">Layout Shell</a>
+      <a href="#sidebar" class="toc-link">Sidebar</a>
+      <a href="#header" class="toc-link">Top Header</a>
+      <a href="#stats" class="toc-link">Dashboard Stats</a>
+      <a href="#charts" class="toc-link">Charts</a>
+      <a href="#tables" class="toc-link">Tables &amp; Lists</a>
+      <a href="#ui-kit" class="toc-link">UI Kit Atoms</a>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-section-label">Delivery</div>
+      <a href="#phases" class="toc-link">Phases</a>
+      <a href="#checklist" class="toc-link">Dev Checklist</a>
+      <a href="#risks" class="toc-link">Risks &amp; Notes</a>
+    </div>
+  </nav>
+
+  <!-- ── Main content ── -->
+  <main class="main">
+
+    <!-- Header -->
+    <div class="doc-header" id="overview">
+      <div class="doc-eyebrow">UI Implementation Plan · v1.0 · April 25 2026</div>
+      <h1 class="doc-title">MarketFlow <span>×</span> Vision Design<br>Implementation Spec</h1>
+      <div class="doc-meta">
+        <span>Source: Dashboard Marketing (Community).fig</span>
+        <span>Codebase: frontend/ (React + Vite + CSS vars)</span>
+        <span>3 Phases · 18 Components</span>
+      </div>
+      <p class="doc-summary">
+        This document maps the <strong>Vision dashboard Figma design</strong> onto the existing
+        <strong>MarketFlow frontend codebase</strong>, specifying every token change, component
+        update, new component, and file path affected. Use it as the single source of truth
+        for engineering handoff.
+      </p>
+    </div>
+
+    <!-- ── 1. Gap Analysis ── -->
+    <div class="section" id="gap">
+      <div class="section-label">Section 01</div>
+      <h2 class="section-title">Gap Analysis</h2>
+      <p class="section-body">
+        The codebase already mirrors many Vision patterns — same typeface, dark mode, a goal ring,
+        and a white-pill sidebar active state. The gaps are primarily visual fidelity:
+        hero stat card darkness, the global top header bar, teal CTA accents, and a richer
+        transaction/history list pattern.
+      </p>
+
+      <div style="margin-top:1.5rem;">
+        <div class="legend">
+          <div class="legend-item"><span class="pill pill-new">NEW</span> Net-new component or file</div>
+          <div class="legend-item"><span class="pill pill-mod">MOD</span> Modify existing</div>
+          <div class="legend-item"><span class="pill pill-keep">KEEP</span> No change needed</div>
+          <div class="legend-item"><span class="pill pill-done">EXISTS</span> Already implemented</div>
+        </div>
+
+        <!-- Screens preview -->
+        <div class="screen-grid">
+          <div class="screen-thumb">
+            <div class="screen-thumb-label">Figma · Dashboard (light)</div>
+            <div class="mock-sidebar">
+              <div class="mock-logo"></div>
+              <div class="mock-nav-item active"></div>
+              <div class="mock-nav-item"></div>
+              <div class="mock-nav-item"></div>
+              <div class="mock-nav-item"></div>
+              <div class="mock-nav-item"></div>
+            </div>
+            <div class="mock-content">
+              <div class="mock-header-bar">
+                <div class="mock-search"></div>
+                <div class="mock-bell"></div>
+                <div class="mock-avatar"></div>
+              </div>
+              <div class="mock-hero">
+                <div class="mock-hero-text"></div>
+                <div class="mock-hero-sub"></div>
+              </div>
+              <div class="mock-stats">
+                <div class="mock-stat-card"></div>
+                <div class="mock-stat-card"></div>
+                <div class="mock-stat-card"></div>
+                <div class="mock-stat-card"></div>
+              </div>
+              <div class="mock-chart"><div class="mock-chart-line"></div></div>
+            </div>
+          </div>
+
+          <div class="screen-thumb">
+            <div class="screen-thumb-label">Codebase · Dashboard (current)</div>
+            <div class="mock-sidebar" style="background:#13131a;">
+              <div class="mock-logo"></div>
+              <div class="mock-nav-item active" style="background:white;"></div>
+              <div class="mock-nav-item"></div>
+              <div class="mock-nav-item"></div>
+              <div class="mock-nav-item"></div>
+              <div class="mock-nav-item"></div>
+            </div>
+            <div class="mock-content">
+              <div style="height:20px;"></div>
+              <div class="mock-hero" style="background:var(--bg2);">
+                <div class="mock-hero-text" style="background:rgba(255,255,255,0.6);"></div>
+                <div class="mock-hero-sub"></div>
+              </div>
+              <div class="mock-stats">
+                <div class="mock-stat-card"></div>
+                <div class="mock-stat-card"></div>
+                <div class="mock-stat-card"></div>
+                <div class="mock-stat-card"></div>
+              </div>
+              <div class="mock-chart"><div class="mock-chart-line"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <table class="token-table">
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Figma spec</th>
+              <th>Codebase today</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Top header bar</strong></td>
+              <td>Search · date/time · notifications · avatar</td>
+              <td>Not present (page title only)</td>
+              <td><span class="pill pill-new">NEW</span></td>
+            </tr>
+            <tr>
+              <td><strong>Sidebar role label</strong></td>
+              <td>"Administrator" sub-label above nav</td>
+              <td>No role label</td>
+              <td><span class="pill pill-mod">MOD</span></td>
+            </tr>
+            <tr>
+              <td><strong>Hero stat cards</strong></td>
+              <td>Dark glass (#1c1c24), icon + big number</td>
+              <td>Light card surface, similar layout</td>
+              <td><span class="pill pill-mod">MOD</span></td>
+            </tr>
+            <tr>
+              <td><strong>Goal ring card</strong></td>
+              <td>Dark bg, 3D shimmer ball, CTA button</td>
+              <td>Exists — ring + percent + CTA link</td>
+              <td><span class="pill pill-mod">MOD</span></td>
+            </tr>
+            <tr>
+              <td><strong>Greeting section</strong></td>
+              <td>"Hello [Name] 👋" large heading</td>
+              <td>Exists in DashboardStats</td>
+              <td><span class="pill pill-done">EXISTS</span></td>
+            </tr>
+            <tr>
+              <td><strong>KPI mini-stats row</strong></td>
+              <td>4 cards: icon + trend + value</td>
+              <td>Exists — stat-card with hover accent bar</td>
+              <td><span class="pill pill-done">EXISTS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Overall Sales chart</strong></td>
+              <td>Area chart, Weekly toggle, tooltip</td>
+              <td>AnalyticsCharts — 30-day area chart</td>
+              <td><span class="pill pill-mod">MOD</span></td>
+            </tr>
+            <tr>
+              <td><strong>Latest transactions table</strong></td>
+              <td>Checkbox + invoice + status pills + Detail btn</td>
+              <td>CampaignList — row + status + actions</td>
+              <td><span class="pill pill-mod">MOD</span></td>
+            </tr>
+            <tr>
+              <td><strong>Sales / subscriber history list</strong></td>
+              <td>Avatar + name + sub-label + teal amount badge</td>
+              <td>SubscriberList — simpler row</td>
+              <td><span class="pill pill-mod">MOD</span></td>
+            </tr>
+            <tr>
+              <td><strong>Teal CTA color</strong></td>
+              <td>#00d4a0 used on amount badges + goal CTA</td>
+              <td>Not in palette; --brand-accent is purple</td>
+              <td><span class="pill pill-new">NEW TOKEN</span></td>
+            </tr>
+            <tr>
+              <td><strong>Dark mode default</strong></td>
+              <td>Dark is primary mode in Figma</td>
+              <td>Light default; dark via data-theme</td>
+              <td><span class="pill pill-mod">MOD</span></td>
+            </tr>
+            <tr>
+              <td><strong>Analytics page</strong></td>
+              <td>Real-time users, map, device breakdown</td>
+              <td>Exists — PerformanceChart + MetricCard</td>
+              <td><span class="pill pill-mod">MOD</span></td>
+            </tr>
+            <tr>
+              <td><strong>Mobile/responsive</strong></td>
+              <td>Full mobile layouts shown in Figma</td>
+              <td>Sidebar mobile toggle exists</td>
+              <td><span class="pill pill-mod">MOD</span></td>
+            </tr>
+            <tr>
+              <td><strong>Button / Badge / Card atoms</strong></td>
+              <td>Rounded corners, consistent sizing</td>
+              <td>Full UI kit already present</td>
+              <td><span class="pill pill-keep">KEEP</span></td>
+            </tr>
+            <tr>
+              <td><strong>Typography</strong></td>
+              <td>Plus Jakarta Sans Bold — same as codebase</td>
+              <td>Plus Jakarta Sans — already imported</td>
+              <td><span class="pill pill-done">EXISTS</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- ── 2. Design System Map ── -->
+    <div class="section" id="design-system">
+      <div class="section-label">Section 02</div>
+      <h2 class="section-title">Design System Map</h2>
+      <p class="section-body">How the Figma design language maps onto the codebase's CSS custom property architecture.</p>
+    </div>
+
+    <!-- Colors -->
+    <div class="section" id="colors">
+      <div class="section-label">Tokens · Colors</div>
+      <h2 class="section-title">Color Tokens</h2>
+
+      <div class="callout">
+        <span class="callout-icon">💡</span>
+        <div>All changes live in <code>frontend/src/css/global.css</code> inside the <code>:root</code> and <code>[data-theme="dark"]</code> blocks. No component files need color changes — they already reference the CSS vars.</div>
+      </div>
+
+      <table class="token-table">
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Light value (current → new)</th>
+            <th>Dark value (current → new)</th>
+            <th>Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--brand-primary</code></td>
+            <td><span class="swatch" style="background:#c0392b;"></span>#c0392b → <strong>keep</strong></td>
+            <td>keep</td>
+            <td><span class="pill pill-keep">KEEP</span></td>
+          </tr>
+          <tr>
+            <td><code>--brand-teal</code> <em>(new)</em></td>
+            <td><span class="swatch" style="background:#00d4a0;"></span>— → <strong>#00d4a0</strong></td>
+            <td>— → #00d4a0</td>
+            <td><span class="pill pill-new">ADD</span></td>
+          </tr>
+          <tr>
+            <td><code>--color-background</code></td>
+            <td>#f4f5f9 → keep</td>
+            <td>#0f0f13 → <strong>#0c0c10</strong></td>
+            <td><span class="pill pill-mod">MOD dark</span></td>
+          </tr>
+          <tr>
+            <td><code>--color-card</code></td>
+            <td>#ffffff → keep</td>
+            <td>#18181d → <strong>#16161e</strong></td>
+            <td><span class="pill pill-mod">MOD dark</span></td>
+          </tr>
+          <tr>
+            <td><code>--color-hero-card</code> <em>(new)</em></td>
+            <td>— → <strong>#1c1c24</strong></td>
+            <td>— → #1c1c24</td>
+            <td><span class="pill pill-new">ADD</span></td>
+          </tr>
+          <tr>
+            <td><code>--shadow-glow</code></td>
+            <td>rgba red 0.35 → keep</td>
+            <td>keep</td>
+            <td><span class="pill pill-keep">KEEP</span></td>
+          </tr>
+          <tr>
+            <td><code>--chart-teal</code> <em>(new)</em></td>
+            <td>— → <strong>#00d4a0</strong></td>
+            <td>— → #00d4a0</td>
+            <td><span class="pill pill-new">ADD</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="code-block">
+<span class="cm">/* global.css — add inside :root */</span>
+<span class="prop">--brand-teal</span>:        <span class="val">#00d4a0</span>;
+<span class="prop">--color-hero-card</span>:   <span class="val">#1c1c24</span>;
+<span class="prop">--color-teal-muted</span>:  <span class="val">rgba(0, 212, 160, 0.12)</span>;
+<span class="prop">--chart-teal</span>:         <span class="val">#00d4a0</span>;
+
+<span class="cm">/* Update in [data-theme="dark"] */</span>
+<span class="prop">--color-background</span>:   <span class="val">#0c0c10</span>;
+<span class="prop">--color-card</span>:         <span class="val">#16161e</span>;
+      </div>
+    </div>
+
+    <!-- Typography -->
+    <div class="section" id="typography">
+      <div class="section-label">Tokens · Typography</div>
+      <h2 class="section-title">Typography</h2>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">✓</span>
+        <div><strong>No changes needed.</strong> Both the Figma and codebase use <strong>Plus Jakarta Sans</strong>. The weight scale (400–800) and size ramp already match. The only adjustment is ensuring <code>font-weight: 800</code> is applied to hero numbers (already done in <code>.vision-hero-stat-value</code>).</div>
+      </div>
+
+      <table class="token-table">
+        <thead><tr><th>Use</th><th>Size</th><th>Weight</th><th>Class / var</th></tr></thead>
+        <tbody>
+          <tr><td>Page heading</td><td>1.75rem</td><td>800</td><td><code>.vision-greeting h2</code></td></tr>
+          <tr><td>Hero stat number</td><td>2.125rem</td><td>800</td><td><code>.vision-hero-stat-value</code></td></tr>
+          <tr><td>Goal ring percent</td><td>1.625rem</td><td>800</td><td><code>.vision-goal-percent</code></td></tr>
+          <tr><td>Section title</td><td>1rem</td><td>700</td><td><code>.card-title-sm</code></td></tr>
+          <tr><td>Label / eyebrow</td><td>0.6875rem</td><td>700 + uppercase</td><td><code>.vision-hero-stat-label</code></td></tr>
+          <tr><td>Body / table</td><td>0.8125rem</td><td>400–500</td><td>body default</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Spacing -->
+    <div class="section" id="spacing">
+      <div class="section-label">Tokens · Spacing</div>
+      <h2 class="section-title">Spacing &amp; Radius</h2>
+      <table class="token-table">
+        <thead><tr><th>Token</th><th>Current</th><th>New</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td><code>--radius</code></td><td>0.875rem (14px)</td><td><strong>0.75rem (12px)</strong></td><td>Figma cards use slightly tighter radius</td></tr>
+          <tr><td>Card padding</td><td>1.25–1.5rem</td><td>keep</td><td>—</td></tr>
+          <tr><td>Sidebar width</td><td>varies (collapsed/expanded)</td><td>expanded: 220px, collapsed: 64px</td><td>Match Figma exactly</td></tr>
+          <tr><td>Header height</td><td>n/a</td><td><strong>56px</strong></td><td>New — see Header section</td></tr>
+          <tr><td>Page content gap</td><td>1.5rem</td><td>keep</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Shadows -->
+    <div class="section" id="shadows">
+      <div class="section-label">Tokens · Effects</div>
+      <h2 class="section-title">Shadows &amp; Glass</h2>
+      <div class="code-block">
+<span class="cm">/* Add to [data-theme="dark"] in global.css */</span>
+<span class="prop">--shadow-hero</span>: <span class="val">0 8px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06)</span>;
+<span class="prop">--shadow-teal-glow</span>: <span class="val">0 0 32px -8px rgba(0,212,160,0.25)</span>;
+
+<span class="cm">/* Hero cards gain this border treatment */</span>
+.<span class="fn">vision-hero-stat</span> {
+  <span class="prop">background</span>: <span class="val">var(--color-hero-card)</span>;
+  <span class="prop">box-shadow</span>: <span class="val">var(--shadow-hero)</span>;
+  <span class="prop">border-color</span>: <span class="val">rgba(255,255,255,0.06)</span>;
+}
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- ── 3. Components ── -->
+
+    <!-- Layout Shell -->
+    <div class="section" id="layout">
+      <div class="section-label">Component</div>
+      <h2 class="section-title">Layout Shell</h2>
+      <p class="section-body">The app shell wraps sidebar + main content. The main change is adding a persistent top header bar above the scrollable content area.</p>
+
+      <div class="comp-row">
+        <div>
+          <div class="comp-name">CampaignsLayout</div>
+          <div class="comp-path">src/components/campaigns/CampaignsLayout.jsx</div>
+        </div>
+        <div class="comp-desc">
+          Add a <code>&lt;TopHeader /&gt;</code> slot between the sidebar and the page content region.
+          The header should be <strong>56px tall, sticky at the top</strong>, with a bottom border.
+          Remove the existing inline <code>title/subtitle</code> rendering from inside the layout —
+          move it to the new header bar.
+          <div class="comp-changes">
+            <span class="pill pill-mod">MOD</span>
+            <span class="pill pill-new">Add TopHeader import</span>
+          </div>
+        </div>
+        <div></div>
+      </div>
+
+      <div class="diff">
+<span class="cm">// CampaignsLayout.jsx (simplified diff)</span>
+<span class="rem">- &lt;div className="page-header"&gt;</span>
+<span class="rem">-   &lt;h1&gt;{title}&lt;/h1&gt;&lt;p&gt;{subtitle}&lt;/p&gt;</span>
+<span class="rem">- &lt;/div&gt;</span>
+<span class="add">+ &lt;TopHeader title={title} subtitle={subtitle} /&gt;</span>
+<span class="ctx">  &lt;main className="page-content"&gt;</span>
+<span class="ctx">    {children}</span>
+<span class="ctx">  &lt;/main&gt;</span>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="section" id="sidebar">
+      <div class="section-label">Component</div>
+      <h2 class="section-title">Sidebar</h2>
+
+      <div class="comp-row">
+        <div>
+          <div class="comp-name">Sidebar</div>
+          <div class="comp-path">src/components/layout/Sidebar.jsx<br>src/css/layout/sidebar.css</div>
+        </div>
+        <div class="comp-desc">
+          Three targeted changes to match the Figma sidebar:
+          <ol style="margin:0.5rem 0 0 1rem; font-size:12.5px; color:#a0a0c0; line-height:1.8;">
+            <li>Add an <strong>"Administrator" role label</strong> below the logo — pull from <code>user.role</code> or hardcode as prop.</li>
+            <li>Expanded width: <strong>220px</strong> (currently flexible). Set as CSS var.</li>
+            <li>Dark mode: sidebar background → <code>#0d0d12</code> (slightly darker than current <code>#13131a</code>).</li>
+          </ol>
+          <div class="comp-changes">
+            <span class="pill pill-mod">MOD</span>
+            <span class="pill pill-mod">CSS tweak</span>
+          </div>
+        </div>
+        <div></div>
+      </div>
+
+      <div class="code-block">
+<span class="cm">// Sidebar.jsx — add after sidebar-logo block</span>
+{user &amp;&amp; !collapsed &amp;&amp; (
+  &lt;<span class="fn">div</span> <span class="prop">className</span>=<span class="str">"sidebar-role"</span>&gt;
+    &lt;<span class="fn">span</span> <span class="prop">className</span>=<span class="str">"sidebar-role-label"</span>&gt;Administrator&lt;/<span class="fn">span</span>&gt;
+  &lt;/<span class="fn">div</span>&gt;
+)}
+
+<span class="cm">/* sidebar.css */</span>
+.<span class="fn">sidebar-role</span> { <span class="prop">padding</span>: <span class="val">0 1rem 0.75rem</span>; }
+.<span class="fn">sidebar-role-label</span> {
+  <span class="prop">font-size</span>: <span class="val">10px</span>;
+  <span class="prop">font-weight</span>: <span class="val">700</span>;
+  <span class="prop">text-transform</span>: <span class="val">uppercase</span>;
+  <span class="prop">letter-spacing</span>: <span class="val">0.1em</span>;
+  <span class="prop">color</span>: <span class="val">var(--color-muted-foreground)</span>;
+}
+      </div>
+    </div>
+
+    <!-- Top Header -->
+    <div class="section" id="header">
+      <div class="section-label">Component · NEW</div>
+      <h2 class="section-title">Top Header Bar</h2>
+
+      <div class="callout">
+        <span class="callout-icon">🆕</span>
+        <div>This component does not exist in the codebase. Create <code>src/components/layout/TopHeader.jsx</code> and <code>src/css/layout/top-header.css</code>. Import the CSS in <code>global.css</code>.</div>
+      </div>
+
+      <div class="comp-row">
+        <div>
+          <div class="comp-name">TopHeader</div>
+          <div class="comp-path">src/components/layout/TopHeader.jsx <em>(new)</em><br>src/css/layout/top-header.css <em>(new)</em></div>
+        </div>
+        <div class="comp-desc">
+          Sticky 56px bar. Left: page title + subtitle. Right: search input, current date/time, notification bell (with red dot), user avatar.
+          <ul style="margin:0.5rem 0 0 1rem; font-size:12.5px; color:#a0a0c0; line-height:1.8;">
+            <li>Search uses existing <code>&lt;Input /&gt;</code> component, variant ghost, max-width 360px.</li>
+            <li>Date/time rendered via <code>new Date().toLocaleString()</code>, refreshed every minute.</li>
+            <li>Bell icon from Lucide — <code>Bell</code> — with a <code>ToastContext</code> unread count badge.</li>
+            <li>Avatar from <code>&lt;Avatar /&gt;</code> component, shows user initials as fallback.</li>
+          </ul>
+          <div class="comp-changes">
+            <span class="pill pill-new">NEW FILE</span>
+            <span class="pill pill-new">NEW CSS</span>
+          </div>
+        </div>
+        <div></div>
+      </div>
+
+      <div class="code-block">
+<span class="cm">// top-header.css</span>
+.<span class="fn">top-header</span> {
+  <span class="prop">height</span>: <span class="val">56px</span>;
+  <span class="prop">display</span>: <span class="val">flex</span>;
+  <span class="prop">align-items</span>: <span class="val">center</span>;
+  <span class="prop">justify-content</span>: <span class="val">space-between</span>;
+  <span class="prop">padding</span>: <span class="val">0 1.5rem</span>;
+  <span class="prop">border-bottom</span>: <span class="val">1px solid var(--color-border)</span>;
+  <span class="prop">background</span>: <span class="val">var(--color-background)</span>;
+  <span class="prop">position</span>: <span class="val">sticky</span>;
+  <span class="prop">top</span>: <span class="val">0</span>;
+  <span class="prop">z-index</span>: <span class="val">40</span>;
+}
+.<span class="fn">top-header-search</span> { <span class="prop">max-width</span>: <span class="val">360px</span>; <span class="prop">flex</span>: <span class="val">1</span>; <span class="prop">margin</span>: <span class="val">0 1.5rem</span>; }
+.<span class="fn">top-header-right</span> { <span class="prop">display</span>: <span class="val">flex</span>; <span class="prop">align-items</span>: <span class="val">center</span>; <span class="prop">gap</span>: <span class="val">0.875rem</span>; }
+.<span class="fn">top-header-datetime</span> {
+  <span class="prop">font-size</span>: <span class="val">0.8125rem</span>;
+  <span class="prop">color</span>: <span class="val">var(--color-muted-foreground)</span>;
+  <span class="prop">white-space</span>: <span class="val">nowrap</span>;
+}
+      </div>
+    </div>
+
+    <!-- Dashboard Stats -->
+    <div class="section" id="stats">
+      <div class="section-label">Component</div>
+      <h2 class="section-title">Dashboard Stats — Hero Cards</h2>
+
+      <div class="comp-row">
+        <div>
+          <div class="comp-name">DashboardStats</div>
+          <div class="comp-path">src/components/dashboard/DashboardStats.jsx<br>src/css/components/dashboard-stats.css</div>
+        </div>
+        <div class="comp-desc">
+          The greeting + hero stat cards + goal ring already exist. These targeted CSS updates bring them to Figma fidelity:
+          <ul style="margin:0.5rem 0 0 1rem; font-size:12.5px; color:#a0a0c0; line-height:1.8;">
+            <li><strong>Hero stat cards:</strong> use <code>--color-hero-card</code> (#1c1c24) as background in dark mode. Add <code>--shadow-hero</code>.</li>
+            <li><strong>Goal ring:</strong> increase ring size from 144px → <strong>160px</strong>. The white CTA button in Figma becomes the existing pill CTA — apply <code>background: white; color: black</code> in dark mode.</li>
+            <li><strong>Teal amounts:</strong> in the hero stat sub-label, add a small teal delta chip using <code>--brand-teal</code>. (e.g., "+30% from last week")</li>
+          </ul>
+          <div class="comp-changes">
+            <span class="pill pill-mod">CSS update</span>
+            <span class="pill pill-mod">Dark mode only</span>
+          </div>
+        </div>
+        <div></div>
+      </div>
+
+      <div class="code-block">
+<span class="cm">/* dashboard-stats.css additions */</span>
+[<span class="prop">data-theme</span>=<span class="str">"dark"</span>] .<span class="fn">vision-hero-stat</span> {
+  <span class="prop">background</span>: <span class="val">var(--color-hero-card)</span>;
+  <span class="prop">box-shadow</span>: <span class="val">var(--shadow-hero)</span>;
+  <span class="prop">border-color</span>: <span class="val">rgba(255,255,255,0.05)</span>;
+}
+[<span class="prop">data-theme</span>=<span class="str">"dark"</span>] .<span class="fn">vision-goal-cta</span> {
+  <span class="prop">background</span>: <span class="val">white</span>;
+  <span class="prop">color</span>: <span class="val">#0c0c10</span>;
+  <span class="prop">font-weight</span>: <span class="val">700</span>;
+}
+.<span class="fn">teal-delta</span> {
+  <span class="prop">display</span>: <span class="val">inline-flex</span>;
+  <span class="prop">align-items</span>: <span class="val">center</span>;
+  <span class="prop">gap</span>: <span class="val">0.2rem</span>;
+  <span class="prop">font-size</span>: <span class="val">0.6875rem</span>;
+  <span class="prop">font-weight</span>: <span class="val">700</span>;
+  <span class="prop">color</span>: <span class="val">var(--brand-teal)</span>;
+  <span class="prop">background</span>: <span class="val">var(--color-teal-muted)</span>;
+  <span class="prop">padding</span>: <span class="val">0.15rem 0.4rem</span>;
+  <span class="prop">border-radius</span>: <span class="val">4px</span>;
+}
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="section" id="charts">
+      <div class="section-label">Component</div>
+      <h2 class="section-title">Analytics Charts</h2>
+
+      <div class="comp-row">
+        <div>
+          <div class="comp-name">AnalyticsCharts</div>
+          <div class="comp-path">src/components/dashboard/AnalyticsCharts.jsx</div>
+        </div>
+        <div class="comp-desc">
+          The area chart exists. These updates bring it closer to the Figma "Overall Sales" panel:
+          <ul style="margin:0.5rem 0 0 1rem; font-size:12.5px; color:#a0a0c0; line-height:1.8;">
+            <li>Add a <strong>period toggle</strong> (Weekly / Monthly / Yearly) — pill button group, right-aligned in the card header. Drives the <code>days</code> variable in the chart data generator.</li>
+            <li>Add a <strong>custom tooltip</strong> that shows date + formatted value with a teal accent bar.</li>
+            <li>Add a third <code>&lt;Area&gt;</code> series for "Orders" / "Clicks" using <code>--chart-teal</code>.</li>
+            <li>Update legend dot colors to use the token values.</li>
+          </ul>
+          <div class="comp-changes">
+            <span class="pill pill-mod">JSX update</span>
+            <span class="pill pill-new">Period toggle</span>
+            <span class="pill pill-new">Custom tooltip</span>
+          </div>
+        </div>
+        <div></div>
+      </div>
+    </div>
+
+    <!-- Tables & Lists -->
+    <div class="section" id="tables">
+      <div class="section-label">Component</div>
+      <h2 class="section-title">Tables &amp; History Lists</h2>
+
+      <div class="comp-row">
+        <div>
+          <div class="comp-name">CampaignList</div>
+          <div class="comp-path">src/components/dashboard/CampaignList.jsx<br>src/css/components/campaign-list.css</div>
+        </div>
+        <div class="comp-desc">
+          Align with the Figma "Latest Transaction" table pattern:
+          <ul style="margin:0.5rem 0 0 1rem; font-size:12.5px; color:#a0a0c0; line-height:1.8;">
+            <li>Add a leading <strong>checkbox column</strong> using the existing <code>&lt;Checkbox /&gt;</code> component.</li>
+            <li>Status badge color map: <code>completed→success</code>, <code>active→teal</code>, <code>draft→warning</code>, <code>failed→destructive</code>.</li>
+            <li>Add a <strong>"Detail" button</strong> column (icon-only on mobile) alongside the existing edit/delete actions.</li>
+            <li>Row hover: subtle background lift <code>rgba(255,255,255,0.02)</code> in dark mode.</li>
+          </ul>
+          <div class="comp-changes">
+            <span class="pill pill-mod">Add checkbox col</span>
+            <span class="pill pill-mod">Status color map</span>
+            <span class="pill pill-mod">Detail action</span>
+          </div>
+        </div>
+        <div></div>
+      </div>
+
+      <hr class="sm">
+
+      <div class="comp-row">
+        <div>
+          <div class="comp-name">SubscriberList</div>
+          <div class="comp-path">src/components/dashboard/SubscriberList.jsx<br>src/css/components/subscriber-list.css</div>
+        </div>
+        <div class="comp-desc">
+          Align with the Figma "Sales History" panel — a compact activity feed:
+          <ul style="margin:0.5rem 0 0 1rem; font-size:12.5px; color:#a0a0c0; line-height:1.8;">
+            <li>Each row: <strong>avatar (gradient fallback)</strong> + name + sub-label + teal amount/count badge right-aligned.</li>
+            <li>Avatar size → 36px. Gradient backgrounds using subscriber id as seed for consistent color.</li>
+            <li>Amount badge: <code>.teal-delta</code> class, shows subscriber count or recent activity metric.</li>
+            <li>Card title → "Subscriber Activity".</li>
+          </ul>
+          <div class="comp-changes">
+            <span class="pill pill-mod">Avatar style</span>
+            <span class="pill pill-mod">Teal badge</span>
+            <span class="pill pill-mod">Layout refresh</span>
+          </div>
+        </div>
+        <div></div>
+      </div>
+    </div>
+
+    <!-- UI Kit -->
+    <div class="section" id="ui-kit">
+      <div class="section-label">Component</div>
+      <h2 class="section-title">UI Kit Atoms</h2>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-label">Badge</div>
+          <div class="card-desc">Add a <code>teal</code> variant to <code>Badge.jsx</code> and <code>badge.css</code> using <code>--brand-teal</code> + <code>--color-teal-muted</code>. Used in transaction amounts and status indicators.</div>
+          <div style="margin-top:0.75rem;"><span class="pill pill-mod">MOD</span></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Button</div>
+          <div class="card-desc">Add a <code>teal</code> variant alongside the existing variants. <code>.btn-teal</code> → background: <code>var(--brand-teal)</code>, color: <code>#0c0c10</code>. Used in goal card CTA in dark mode.</div>
+          <div style="margin-top:0.75rem;"><span class="pill pill-mod">MOD</span></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Avatar</div>
+          <div class="card-desc">Add deterministic gradient generation. Given a string ID, derive a unique gradient from two hue stops — same approach as Figma's colorful product avatars. Fallback to initials.</div>
+          <div style="margin-top:0.75rem;"><span class="pill pill-mod">MOD</span></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Input (search)</div>
+          <div class="card-desc">Add a <code>search</code> size variant: left-padded icon slot, rounded pill shape (<code>border-radius: 9999px</code>), subtle ghost background. Used in the new TopHeader.</div>
+          <div style="margin-top:0.75rem;"><span class="pill pill-mod">MOD</span></div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- ── 4. Phases ── -->
+    <div class="section" id="phases">
+      <div class="section-label">Section 03</div>
+      <h2 class="section-title">Delivery Phases</h2>
+      <p class="section-body">Three phases, sequenced by impact and dependency. Each phase is independently shippable.</p>
+
+      <div style="margin-top:1.5rem;">
+
+        <!-- Phase 1 -->
+        <div class="priority-block">
+          <div class="priority-header">
+            <div class="priority-num p1">1</div>
+            <div>
+              <div class="priority-title">Foundation — Tokens &amp; Atoms</div>
+              <div class="priority-sub">~1–2 days · Zero visual regression risk · Ships independently</div>
+            </div>
+            <div style="margin-left:auto;"><span class="pill pill-p1">High</span></div>
+          </div>
+          <ul class="checklist">
+            <li><div class="check-icon check-todo">○</div>Add <code>--brand-teal</code>, <code>--color-hero-card</code>, <code>--color-teal-muted</code>, <code>--chart-teal</code> to <code>global.css</code></li>
+            <li><div class="check-icon check-todo">○</div>Update dark mode <code>--color-background</code> (#0c0c10) and <code>--color-card</code> (#16161e)</li>
+            <li><div class="check-icon check-todo">○</div>Tighten <code>--radius</code> from 0.875rem → 0.75rem</li>
+            <li><div class="check-icon check-todo">○</div>Add <code>--shadow-hero</code> and <code>--shadow-teal-glow</code> tokens</li>
+            <li><div class="check-icon check-todo">○</div>Add <code>teal</code> variant to <code>Badge.jsx</code> + <code>badge.css</code></li>
+            <li><div class="check-icon check-todo">○</div>Add <code>teal</code> variant to <code>Button.jsx</code> + <code>button.css</code></li>
+            <li><div class="check-icon check-todo">○</div>Add <code>search</code> prop to <code>Input.jsx</code> + <code>input.css</code></li>
+            <li><div class="check-icon check-todo">○</div>Add gradient-avatar logic to <code>Avatar.jsx</code></li>
+          </ul>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="priority-block">
+          <div class="priority-header">
+            <div class="priority-num p2">2</div>
+            <div>
+              <div class="priority-title">Layout Shell — Header &amp; Sidebar</div>
+              <div class="priority-sub">~2–3 days · Creates the new top-of-page chrome · Needs Phase 1</div>
+            </div>
+            <div style="margin-left:auto;"><span class="pill pill-p2">Medium</span></div>
+          </div>
+          <ul class="checklist">
+            <li><div class="check-icon check-todo">○</div>Create <code>TopHeader.jsx</code> + <code>top-header.css</code></li>
+            <li><div class="check-icon check-todo">○</div>Import <code>top-header.css</code> in <code>global.css</code></li>
+            <li><div class="check-icon check-todo">○</div>Integrate <code>&lt;TopHeader /&gt;</code> into <code>CampaignsLayout.jsx</code></li>
+            <li><div class="check-icon check-todo">○</div>Remove inline page title/subtitle from layout, pass as props to TopHeader</li>
+            <li><div class="check-icon check-todo">○</div>Add "Administrator" role label to <code>Sidebar.jsx</code></li>
+            <li><div class="check-icon check-todo">○</div>Set sidebar expanded width to 220px in <code>sidebar.css</code></li>
+            <li><div class="check-icon check-todo">○</div>Update dark sidebar bg to <code>#0d0d12</code></li>
+          </ul>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="priority-block">
+          <div class="priority-header">
+            <div class="priority-num p3">3</div>
+            <div>
+              <div class="priority-title">Dashboard Panels — Stats, Charts, Lists</div>
+              <div class="priority-sub">~3–4 days · Content-layer polish · Needs Phase 1 + 2</div>
+            </div>
+            <div style="margin-left:auto;"><span class="pill pill-p3">Normal</span></div>
+          </div>
+          <ul class="checklist">
+            <li><div class="check-icon check-todo">○</div>Apply <code>--color-hero-card</code> + <code>--shadow-hero</code> to <code>.vision-hero-stat</code> in dark mode</li>
+            <li><div class="check-icon check-todo">○</div>Add <code>.teal-delta</code> chip to hero stat sub-labels</li>
+            <li><div class="check-icon check-todo">○</div>Goal ring: size 144px → 160px, dark-mode CTA → white pill button</li>
+            <li><div class="check-icon check-todo">○</div><code>AnalyticsCharts</code>: add period toggle (Weekly/Monthly/Yearly)</li>
+            <li><div class="check-icon check-todo">○</div><code>AnalyticsCharts</code>: add custom tooltip with teal accent</li>
+            <li><div class="check-icon check-todo">○</div><code>AnalyticsCharts</code>: add third series using <code>--chart-teal</code></li>
+            <li><div class="check-icon check-todo">○</div><code>CampaignList</code>: add checkbox column, status color map, Detail action</li>
+            <li><div class="check-icon check-todo">○</div><code>SubscriberList</code>: gradient avatars, teal badge, "Subscriber Activity" title</li>
+            <li><div class="check-icon check-todo">○</div>Review responsive breakpoints on all modified components (mobile &lt;768px)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- ── 5. Dev Checklist ── -->
+    <div class="section" id="checklist">
+      <div class="section-label">Section 04</div>
+      <h2 class="section-title">Dev Checklist — File Index</h2>
+      <p class="section-body">Every file touched, grouped by type. Use this as a PR scope checklist.</p>
+
+      <div style="margin-top:1.25rem;">
+        <table class="token-table">
+          <thead>
+            <tr><th>File</th><th>Action</th><th>Phase</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>src/css/global.css</code></td><td>Add 6 new tokens, update 2 dark values</td><td>1</td></tr>
+            <tr><td><code>src/css/ui/badge.css</code></td><td>Add <code>.badge-teal</code> variant</td><td>1</td></tr>
+            <tr><td><code>src/css/ui/button.css</code></td><td>Add <code>.btn-teal</code> variant</td><td>1</td></tr>
+            <tr><td><code>src/css/ui/input.css</code></td><td>Add <code>.input-search</code> pill style</td><td>1</td></tr>
+            <tr><td><code>src/components/ui/Badge.jsx</code></td><td>Add <code>teal</code> to variant map</td><td>1</td></tr>
+            <tr><td><code>src/components/ui/Button.jsx</code></td><td>Add <code>teal</code> to variant map</td><td>1</td></tr>
+            <tr><td><code>src/components/ui/Avatar.jsx</code></td><td>Add gradient generation helper</td><td>1</td></tr>
+            <tr><td><code>src/components/ui/Input.jsx</code></td><td>Add <code>search</code> prop + icon slot</td><td>1</td></tr>
+            <tr><td><code>src/components/layout/TopHeader.jsx</code></td><td><strong>CREATE</strong></td><td>2</td></tr>
+            <tr><td><code>src/css/layout/top-header.css</code></td><td><strong>CREATE</strong></td><td>2</td></tr>
+            <tr><td><code>src/components/campaigns/CampaignsLayout.jsx</code></td><td>Add TopHeader slot, remove inline title</td><td>2</td></tr>
+            <tr><td><code>src/components/layout/Sidebar.jsx</code></td><td>Role label, width tweak</td><td>2</td></tr>
+            <tr><td><code>src/css/layout/sidebar.css</code></td><td>Width 220px, dark bg update, role label style</td><td>2</td></tr>
+            <tr><td><code>src/components/dashboard/DashboardStats.jsx</code></td><td>Teal delta chip, goal ring size</td><td>3</td></tr>
+            <tr><td><code>src/css/components/dashboard-stats.css</code></td><td>Hero card dark mode, goal CTA dark, teal-delta class</td><td>3</td></tr>
+            <tr><td><code>src/components/dashboard/AnalyticsCharts.jsx</code></td><td>Period toggle, custom tooltip, third series</td><td>3</td></tr>
+            <tr><td><code>src/components/dashboard/CampaignList.jsx</code></td><td>Checkbox col, status colors, Detail action</td><td>3</td></tr>
+            <tr><td><code>src/css/components/campaign-list.css</code></td><td>Row hover dark, status badge map</td><td>3</td></tr>
+            <tr><td><code>src/components/dashboard/SubscriberList.jsx</code></td><td>Gradient avatars, teal badge, title update</td><td>3</td></tr>
+            <tr><td><code>src/css/components/subscriber-list.css</code></td><td>Avatar size, row layout update</td><td>3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- ── 6. Risks ── -->
+    <div class="section" id="risks">
+      <div class="section-label">Section 05</div>
+      <h2 class="section-title">Risks &amp; Notes</h2>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠</span>
+        <div><strong>Brand divergence:</strong> The Figma file is a community "Vision" template — not a MarketFlow-specific brand asset. The teal CTA color (#00d4a0) is new to the brand palette. Confirm with stakeholders before shipping the teal token as a brand color vs. a one-off accent.</div>
+      </div>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠</span>
+        <div><strong>Dark-first vs. light-first:</strong> Figma shows dark mode as the primary context. The app currently defaults to light. If dark mode should become the default, update <code>ThemeContext.jsx</code> initial state from <code>"light"</code> → <code>"dark"</code>. This is a one-line change but has broad visual impact — test all pages.</div>
+      </div>
+
+      <div class="callout">
+        <span class="callout-icon">ℹ</span>
+        <div><strong>No redesign of non-Dashboard pages:</strong> This plan scopes to the Dashboard and shared chrome. Analytics, Campaigns, Audience, and Auth pages inherit the token updates automatically but receive no bespoke layout changes in these phases.</div>
+      </div>
+
+      <div class="callout">
+        <span class="callout-icon">ℹ</span>
+        <div><strong>Figma "Frame 1" overlay:</strong> The Figma contains a promotional frame ("click here", "FREE if you click fiverr") — this is community watermarking, not design spec. Ignore it entirely.</div>
+      </div>
+
+      <div style="margin-top:1.5rem;">
+        <div class="card-grid card-grid-3">
+          <div class="card">
+            <div class="card-label">Files created</div>
+            <div class="card-value">2</div>
+            <div class="card-desc">TopHeader.jsx, top-header.css</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Files modified</div>
+            <div class="card-value">18</div>
+            <div class="card-desc">Across tokens, layout, components</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Est. effort</div>
+            <div class="card-value">6–9d</div>
+            <div class="card-desc">1 frontend engineer, 3 phases</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // Highlight active TOC link on scroll
+  const links = document.querySelectorAll('.toc-link');
+  const sections = [...document.querySelectorAll('[id]')].filter(el =>
+    [...links].some(l => l.getAttribute('href') === '#' + el.id)
+  );
+
+  function updateActive() {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 80) current = s.id;
+    });
+    links.forEach(l => {
+      l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+    });
+  }
+
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
+</script>
+
+
+</body></html>

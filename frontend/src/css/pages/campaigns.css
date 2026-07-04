@@ -1,0 +1,56 @@
+.campaigns-page {
+  display: flex;
+  min-height: 100vh;
+}
+
+.campaigns-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1rem;
+}
+
+.status-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+/* Tab list horizontal scroll on mobile */
+.tabs-list {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  flex-wrap: nowrap;
+}
+
+.tabs-list::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs-trigger {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 1280px) {
+  .overview-metrics { grid-template-columns: repeat(3, 1fr); }
+  .status-cards     { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .overview-metrics { grid-template-columns: repeat(2, 1fr); }
+  .status-cards     { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .overview-metrics { grid-template-columns: 1fr; gap: 0.625rem; }
+  .status-cards     { grid-template-columns: 1fr; gap: 0.625rem; }
+}

@@ -1,0 +1,78 @@
+.metric-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  transition: box-shadow 0.2s;
+}
+
+.metric-card.variant-primary {
+  background: linear-gradient(135deg, rgba(59,79,248,0.1) 0%, rgba(59,79,248,0.05) 100%);
+  border-color: rgba(59,79,248,0.2);
+}
+
+.metric-card.variant-success {
+  background: linear-gradient(135deg, rgba(22,163,74,0.1) 0%, rgba(22,163,74,0.05) 100%);
+  border-color: rgba(22,163,74,0.2);
+}
+
+.metric-card.variant-accent {
+  background: linear-gradient(135deg, rgba(249,115,22,0.1) 0%, rgba(249,115,22,0.05) 100%);
+  border-color: rgba(249,115,22,0.2);
+}
+
+.metric-card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.metric-card-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.metric-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.metric-icon.default { background: var(--color-muted); color: var(--color-muted-foreground); }
+.metric-icon.primary { background: rgba(59,79,248,0.2); color: var(--color-primary); }
+.metric-icon.success { background: rgba(22,163,74,0.2); color: var(--color-success); }
+.metric-icon.accent { background: rgba(249,115,22,0.2); color: var(--color-accent); }
+
+.metric-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted-foreground);
+  margin-bottom: 0.5rem;
+}
+
+.metric-value {
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.5rem;
+}
+
+.metric-change {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.metric-change.positive { color: var(--color-success); }
+.metric-change.negative { color: var(--color-destructive); }
+.metric-change.neutral { color: var(--color-muted-foreground); }
+
+.metric-change-label {
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+  font-weight: 400;
+}

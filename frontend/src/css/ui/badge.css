@@ -1,0 +1,66 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+
+.badge-default {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  border-color: var(--color-primary);
+}
+
+.badge-secondary {
+  background: var(--color-secondary);
+  color: var(--color-secondary-foreground);
+  border-color: var(--color-secondary);
+}
+
+.badge-outline {
+  background: transparent;
+  color: var(--color-foreground);
+  border-color: var(--color-border);
+}
+
+.badge-destructive {
+  background: var(--color-destructive);
+  color: var(--color-destructive-foreground);
+  border-color: var(--color-destructive);
+}
+
+.badge-success {
+  background: rgba(19, 201, 181, 0.12);
+  color: var(--color-success);
+  border-color: rgba(19, 201, 181, 0.25);
+}
+
+.badge-primary {
+  background: rgba(59, 79, 248, 0.1);
+  color: var(--color-primary);
+  border-color: rgba(59, 79, 248, 0.25);
+}
+
+.badge-accent {
+  background: rgba(139, 92, 246, 0.12);
+  color: var(--color-accent);
+  border-color: rgba(139, 92, 246, 0.25);
+}
+
+.badge-warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+.badge-teal {
+  background: var(--color-teal-muted);
+  color: var(--brand-teal);
+  border-color: rgba(0, 212, 160, 0.25);
+}

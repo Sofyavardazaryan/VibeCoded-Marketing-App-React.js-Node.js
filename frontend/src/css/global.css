@@ -1,0 +1,216 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+@import './utilities.css';
+@import './ui/button.css';
+@import './ui/input.css';
+@import './ui/modal.css';
+@import './ui/select.css';
+@import './ui/badge.css';
+@import './ui/card.css';
+@import './ui/tabs.css';
+@import './ui/skeleton.css';
+@import './ui/toast.css';
+@import './ui/progress.css';
+@import './ui/switch.css';
+@import './ui/checkbox.css';
+@import './ui/dropdown-menu.css';
+@import './ui/avatar.css';
+@import './layout/header.css';
+@import './layout/footer.css';
+@import './layout/sidebar.css';
+@import './layout/top-header.css';
+@import './pages/index.css';
+@import './pages/auth.css';
+@import './pages/dashboard.css';
+@import './pages/analytics.css';
+@import './pages/campaigns.css';
+@import './pages/audience.css';
+@import './components/dashboard-stats.css';
+@import './components/metric-card.css';
+@import './components/campaign-list.css';
+@import './components/subscriber-list.css';
+@import './components/analytics-charts.css';
+@import './components/campaign-wizard.css';
+@import './components/scheduling-panel.css';
+@import './components/automation-panel.css';
+@import './components/segment-card.css';
+@import './components/reach-estimator.css';
+
+/* ── Shared brand tokens (same in both themes) ─────────────────── */
+:root {
+  --brand-primary:     #c0392b;
+  --brand-accent:      #8b5cf6;
+  --brand-destructive: #ef4444;
+  --brand-success:     #22c55e;
+  --brand-warning:     #f59e0b;
+  --radius: 0.75rem;
+  --brand-teal:        #00d4a0;
+  --color-teal-foreground: #0c0c10;
+  --color-teal-muted:  rgba(0, 212, 160, 0.12);
+  --chart-teal:        var(--brand-teal);
+  --shadow-hero:       0 8px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+  --shadow-teal-glow:  0 0 32px -8px rgba(0,212,160,0.25);
+
+  /* Chart colors — identical in light & dark */
+  --chart-1: #c0392b;
+  --chart-2: #8b5cf6;
+  --chart-3: #f59e0b;
+  --chart-4: #3b82f6;
+  --chart-5: #22c55e;
+
+  /* Gradients — identical in light & dark */
+  --gradient-primary: linear-gradient(135deg, #c0392b 0%, #8b5cf6 100%);
+  --gradient-accent:  linear-gradient(135deg, #8b5cf6 0%, #c0392b 100%);
+}
+
+/* ── Light theme ───────────────────────────────────────────────── */
+:root {
+  --color-background:          #f4f5f9;
+  --color-hero-card:           #f0f2f8;
+  --color-foreground:          #0f172a;
+  --color-card:                #ffffff;
+  --color-card-foreground:     #0f172a;
+  --color-primary:             var(--brand-primary);
+  --color-primary-foreground:  #ffffff;
+  --color-secondary:           #f0f1f5;
+  --color-secondary-foreground:#0f172a;
+  --color-muted:               #f0f1f5;
+  --color-muted-foreground:    #6b7280;
+  --color-accent:              var(--brand-accent);
+  --color-accent-foreground:   #ffffff;
+  --color-destructive:         var(--brand-destructive);
+  --color-destructive-foreground: #ffffff;
+  --color-success:             var(--brand-success);
+  --color-success-foreground:  #ffffff;
+  --color-border:              #e2e5ec;
+  --color-input:               #e2e5ec;
+  --color-ring:                var(--brand-primary);
+  --gradient-hero:             linear-gradient(180deg, #f4f5f9 0%, #edf0f8 100%);
+  --gradient-card:             linear-gradient(145deg, #ffffff 0%, #f9fafc 100%);
+  --shadow-sm:  0 1px 2px 0 rgba(107,114,128,0.05);
+  --shadow-md:  0 4px 6px -1px rgba(107,114,128,0.1), 0 2px 4px -2px rgba(107,114,128,0.1);
+  --shadow-lg:  0 10px 15px -3px rgba(107,114,128,0.1), 0 4px 6px -4px rgba(107,114,128,0.1);
+  --shadow-xl:  0 20px 25px -5px rgba(107,114,128,0.1), 0 8px 10px -6px rgba(107,114,128,0.1);
+  --shadow-glow: 0 0 40px -10px rgba(192,57,43,0.35);
+}
+
+/* ── Dark theme ────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --color-background:          #0c0c10;
+  --color-hero-card:           #1c1c24;
+  --color-foreground:          #f0f0f5;
+  --color-card:                #16161e;
+  --color-card-foreground:     #f0f0f5;
+  --color-primary:             var(--brand-primary);
+  --color-primary-foreground:  #ffffff;
+  --color-secondary:           #222229;
+  --color-secondary-foreground:#f0f0f5;
+  --color-muted:               #222229;
+  --color-muted-foreground:    #8888a0;
+  --color-accent:              var(--brand-accent);
+  --color-accent-foreground:   #ffffff;
+  --color-destructive:         var(--brand-destructive);
+  --color-destructive-foreground: #0f0f13;
+  --color-success:             var(--brand-success);
+  --color-success-foreground:  #0f0f13;
+  --color-border:              rgba(255,255,255,0.07);
+  --color-input:               rgba(255,255,255,0.08);
+  --color-ring:                var(--brand-primary);
+  --gradient-hero:             linear-gradient(180deg, #0f0f13 0%, #13131a 100%);
+  --gradient-card:             linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+  --shadow-sm:  0 1px 2px 0 rgba(0,0,0,0.35);
+  --shadow-md:  0 4px 12px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3);
+  --shadow-lg:  0 10px 24px rgba(0,0,0,0.5), 0 4px 8px rgba(0,0,0,0.35);
+  --shadow-xl:  0 20px 40px rgba(0,0,0,0.6), 0 8px 16px rgba(0,0,0,0.45);
+  --shadow-glow: 0 0 40px -8px rgba(192,57,43,0.35);
+}
+
+/* Dark mode glass-morphism overrides */
+[data-theme="dark"] .card {
+  background: #18181d;
+  border-color: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+[data-theme="dark"] .sidebar {
+  background: #13131a;
+  border-right-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .modal-content {
+  background: #1e1e26;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+[data-theme="dark"] .dropdown-menu {
+  background: #1e1e26;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* Vision-style: white pill active state in dark mode */
+[data-theme="dark"] .sidebar-menu-btn.active {
+  background: #ffffff;
+  color: #0f0f13;
+  font-weight: 600;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-color: var(--color-border);
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+input, textarea, select {
+  font-family: inherit;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.25;
+}
+
+/* Modern thin Lucide icons — 1.5 stroke looks like Linear/Vercel/Notion */
+svg.lucide {
+  stroke-width: 1.5px;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Show wizard step labels on larger screens */
+@media (min-width: 640px) {
+  .wizard-step-label { display: inline !important; }
+}
+
+/* Form helpers used across pages */
+.form-error {
+  font-size: 0.75rem;
+  color: var(--color-destructive);
+  margin-top: 0.25rem;
+}

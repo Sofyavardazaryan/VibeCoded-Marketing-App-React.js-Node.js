@@ -1,0 +1,496 @@
+/* ── Bento Grid ─────────────────────────────────────────────────────────── */
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-areas:
+    "greeting greeting goal sent"
+    "subs     open     goal click"
+    "subs     campaigns campaigns active";
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.bento-card {
+  border-radius: var(--radius);
+  padding: 1.375rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bento-greeting  { grid-area: greeting; }
+.bento-goal      { grid-area: goal; }
+.bento-sent      { grid-area: sent; }
+.bento-subs      { grid-area: subs; }
+.bento-open      { grid-area: open; }
+.bento-click     { grid-area: click; }
+.bento-campaigns { grid-area: campaigns; }
+.bento-active    { grid-area: active; }
+
+/* ── Shared typography ── */
+
+.bento-label {
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-muted-foreground);
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 0.625rem;
+}
+
+.bento-number {
+  font-family: inherit;
+  font-size: 2.625rem;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: var(--color-foreground);
+}
+
+.bento-number-xl {
+  font-family: inherit;
+  font-size: 3.75rem;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: #ffffff;
+  margin: 0.375rem 0 0.75rem;
+}
+
+.bento-pct {
+  font-family: inherit;
+  font-size: 2.75rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-top: 0.25rem;
+}
+
+.bento-pct span {
+  font-size: 1.125rem;
+  opacity: 0.5;
+  margin-left: 0.125rem;
+}
+
+.bento-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  margin-top: 0.625rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 9999px;
+}
+
+.bento-delta.positive {
+  color: var(--color-success);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.bento-delta.negative {
+  color: var(--color-destructive);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* ── Greeting card ── */
+
+.bento-greeting {
+  background:
+    linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px),
+    #0a0a0f;
+  background-size: 36px 36px, 36px 36px, 100% 100%;
+  border-color: rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 10.5rem;
+  padding: 1.625rem 1.75rem;
+}
+
+[data-theme="dark"] .bento-greeting {
+  background:
+    linear-gradient(rgba(255,255,255,0.014) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.014) 1px, transparent 1px),
+    #050508;
+  background-size: 36px 36px, 36px 36px, 100% 100%;
+}
+
+.bento-greeting::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 55%;
+  height: 100%;
+  background: radial-gradient(ellipse at 85% 25%, rgba(192, 57, 43, 0.18) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.bento-live-dot {
+  position: absolute;
+  top: 1.125rem;
+  right: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.625rem;
+  font-family: inherit;
+  color: rgba(255, 255, 255, 0.38);
+  letter-spacing: 0.06em;
+  z-index: 1;
+}
+
+.bento-live-dot span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-teal);
+  flex-shrink: 0;
+  animation: bento-pulse 2.2s ease infinite;
+}
+
+@keyframes bento-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 212, 160, 0.5); }
+  60%       { opacity: 0.8; box-shadow: 0 0 0 5px rgba(0, 212, 160, 0); }
+}
+
+.bento-greeting-name {
+  font-family: inherit;
+  font-size: 2.75rem;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  position: relative;
+  z-index: 1;
+}
+
+.bento-greeting-sub {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.38);
+  margin-top: 0.5rem;
+  position: relative;
+  z-index: 1;
+  max-width: 26rem;
+  line-height: 1.5;
+}
+
+.bento-greeting-bg-text {
+  position: absolute;
+  bottom: -2.25rem;
+  right: -0.75rem;
+  font-family: inherit;
+  font-size: 10rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.025);
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: -0.06em;
+}
+
+/* ── Goal card ── */
+
+.bento-goal {
+  background: #111118;
+  border-color: rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+}
+
+[data-theme="dark"] .bento-goal {
+  background: #111118;
+}
+
+.bento-goal .bento-label {
+  color: rgba(255, 255, 255, 0.4);
+  align-self: flex-start;
+  margin-bottom: 0.875rem;
+}
+
+.bento-ring-wrapper {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  margin: 0.25rem 0;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bento-goal:hover .bento-ring-wrapper {
+  transform: scale(1.06);
+}
+
+.bento-ring-pct {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: inherit;
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.bento-ring-pct span {
+  font-size: 0.75rem;
+  opacity: 0.45;
+}
+
+.bento-goal-sub {
+  font-size: 0.6875rem;
+  color: rgba(255, 255, 255, 0.3);
+  margin-top: 0.625rem;
+  font-family: inherit;
+  letter-spacing: 0.02em;
+}
+
+/* ── Sent card ── */
+
+.bento-sent {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-top: 2px solid var(--color-border);
+}
+
+.bento-bg-icon {
+  position: absolute;
+  bottom: -1rem;
+  right: -1rem;
+  color: var(--color-border);
+  pointer-events: none;
+  user-select: none;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.bento-sent:hover .bento-bg-icon {
+  color: rgba(192, 57, 43, 0.06);
+  transform: rotate(-8deg) scale(1.05);
+}
+
+/* ── Subscribers card — tall gradient ── */
+
+.bento-subs {
+  background: linear-gradient(155deg, #c0392b 0%, #6d28d9 100%);
+  border-color: transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 17rem;
+}
+
+.bento-subs .bento-label {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.bento-subs .bento-delta {
+  color: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.14);
+  align-self: flex-start;
+}
+
+.bento-subs-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.bento-subs-bar {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.bento-subs-bar-fill {
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 9999px;
+  transition: width 1.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bento-subs-ratio {
+  font-size: 0.6875rem;
+  color: rgba(255, 255, 255, 0.45);
+  font-family: inherit;
+  letter-spacing: 0.03em;
+}
+
+/* ── Open Rate card ── */
+
+.bento-open {
+  border-top: 3px solid var(--brand-teal);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.bento-open .bento-pct { color: var(--brand-teal); }
+
+/* ── Click Rate card ── */
+
+.bento-click {
+  border-top: 3px solid var(--brand-accent);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.bento-click .bento-pct { color: var(--brand-accent); }
+
+/* ── Campaigns wide card ── */
+
+.bento-campaigns {
+  border-top: 3px solid var(--brand-primary);
+}
+
+.bento-campaigns-inner {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.75rem;
+  margin-top: 0.375rem;
+  flex-wrap: wrap;
+}
+
+.bento-campaigns-pills {
+  display: flex;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.375rem;
+}
+
+.bento-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.3rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  color: var(--color-foreground);
+  background: var(--color-muted);
+  font-family: inherit;
+  letter-spacing: 0.02em;
+}
+
+.bento-pill-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pill-color, var(--color-primary));
+  flex-shrink: 0;
+}
+
+.bento-campaigns-stripe {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100px;
+  height: 100px;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    rgba(192, 57, 43, 0.05) 5px,
+    rgba(192, 57, 43, 0.05) 10px
+  );
+  clip-path: polygon(100% 0, 0 0, 100% 100%);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .bento-campaigns-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    rgba(192, 57, 43, 0.09) 5px,
+    rgba(192, 57, 43, 0.09) 10px
+  );
+}
+
+/* ── Active card ── */
+
+.bento-active {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border: 1px solid var(--color-border);
+}
+
+/* ── Hover lift (not on heavy cards) ── */
+
+.bento-card:hover:not(.bento-greeting):not(.bento-goal):not(.bento-subs) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 1100px) {
+  .bento-grid {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-areas:
+      "greeting greeting goal"
+      "subs     open     goal"
+      "subs     click    sent"
+      "campaigns campaigns active";
+  }
+}
+
+@media (max-width: 780px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-areas:
+      "greeting greeting"
+      "subs     goal"
+      "subs     sent"
+      "open     click"
+      "campaigns campaigns"
+      "active   active";
+  }
+
+  .bento-greeting-name { font-size: 2.125rem; }
+  .bento-subs { min-height: 14rem; }
+  .bento-number-xl { font-size: 3rem; }
+}
+
+@media (max-width: 480px) {
+  .bento-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "greeting"
+      "subs"
+      "goal"
+      "sent"
+      "open"
+      "click"
+      "campaigns"
+      "active";
+  }
+
+  .bento-greeting { min-height: 9rem; }
+  .bento-subs { min-height: 12rem; }
+}
+
+/* ── Dark mode overrides ── */
+
+[data-theme="dark"] .bento-bg-icon { color: rgba(255, 255, 255, 0.025); }
+[data-theme="dark"] .bento-sent:hover .bento-bg-icon { color: rgba(192, 57, 43, 0.1); }
+[data-theme="dark"] .bento-number { color: var(--color-foreground); }

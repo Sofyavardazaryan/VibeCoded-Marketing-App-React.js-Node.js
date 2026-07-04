@@ -1,0 +1,51 @@
+.reach-estimator {
+  background: linear-gradient(135deg, rgba(59,79,248,0.05) 0%, transparent 100%);
+  border: 1px solid rgba(59,79,248,0.2);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.reach-estimator-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.reach-estimator-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.reach-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.reach-metric {
+  text-align: center;
+  padding: 0.75rem;
+  background: rgba(255,255,255,0.6);
+  border-radius: var(--radius);
+}
+
+.reach-metric-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.reach-metric-label {
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+}
+
+.reach-progress-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
